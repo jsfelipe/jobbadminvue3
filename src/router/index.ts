@@ -255,6 +255,15 @@ const router = createRouter({
       },
     },
     {
+      path: '/admin/query-database/exportar-pessoas',
+      name: 'admin.query-database.exportar-pessoas',
+      component: () => import('../views/QueryDatabase/ExportarPessoas.vue'),
+      meta: {
+        title: 'Exportar Pessoas',
+        requiresProfile: 1,
+      },
+    },
+    {
       path: '/admin/chat',
       name: 'admin.chat',
       component: () => import('../views/Chat/Listar.vue'),

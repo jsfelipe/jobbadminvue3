@@ -96,10 +96,13 @@
             />
           </div>
 
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <el-button type="primary" :disabled="processando" @click="salvar">Salvar</el-button>
             <el-button type="success" :disabled="processando" @click="exportarEmails">
               Exportar E-mails
+            </el-button>
+            <el-button type="success" :disabled="processando" plain @click="exportarPessoas">
+              Exportar Pessoas
             </el-button>
             <el-button type="danger" :disabled="processando" @click="removerLogs">Remover Logs</el-button>
             <el-button type="warning" :disabled="processando" @click="removerContasTestes">
@@ -406,6 +409,10 @@ function removerContasTestes() {
 
 function exportarEmails() {
   router.push({ name: 'admin.query-database.exportar-emails' })
+}
+
+function exportarPessoas() {
+  router.push({ name: 'admin.query-database.exportar-pessoas' })
 }
 
 async function removerLogs() {
