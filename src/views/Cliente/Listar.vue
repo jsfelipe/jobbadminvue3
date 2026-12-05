@@ -175,6 +175,21 @@
             </template>
           </el-table-column>
           <el-table-column prop="qtd_funcionarios" label="QTD Func." width="100" />
+          <el-table-column label="Área" width="160">
+            <template #default="scope">
+              {{ rotuloLista(scope.row.area_empresa, AREA_EMPRESA_LABEL) || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="Organizar" width="180">
+            <template #default="scope">
+              {{ rotuloLista(scope.row.necessidade, NECESSIDADE_LABEL) || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="Controle" width="140">
+            <template #default="scope">
+              {{ rotuloLista(scope.row.controle_atual, CONTROLE_ATUAL_LABEL) || '-' }}
+            </template>
+          </el-table-column>
           <el-table-column prop="modulos_interesse" label="Interesse" width="200" />
           <el-table-column prop="tipo_jobb" label="Tipo" width="60">
             <template #default="scope">
@@ -260,6 +275,9 @@
                 <span v-if="row.qtde_acesso">({{ row.qtde_acesso }})</span>
               </p>
               <p><strong>QTD Func.:</strong> {{ row.qtd_funcionarios || '-' }}</p>
+              <p><strong>Área:</strong> {{ rotuloLista(row.area_empresa, AREA_EMPRESA_LABEL) || '-' }}</p>
+              <p><strong>Organizar:</strong> {{ rotuloLista(row.necessidade, NECESSIDADE_LABEL) || '-' }}</p>
+              <p><strong>Controle:</strong> {{ rotuloLista(row.controle_atual, CONTROLE_ATUAL_LABEL) || '-' }}</p>
               <p><strong>Interesse:</strong> {{ row.modulos_interesse || '-' }}</p>
               <p>
                 <strong>Tipo:</strong>
@@ -331,6 +349,12 @@ import ModalWzap from './ModalWzap.vue'
 import { clienteService } from '@/services/cliente'
 import { ElMessage } from 'element-plus'
 import { formatValorBR } from '@/utils/moedaBR'
+import {
+  AREA_EMPRESA_LABEL,
+  CONTROLE_ATUAL_LABEL,
+  NECESSIDADE_LABEL,
+  rotuloLista,
+} from '@/views/Crm/model/oportunidade.types'
 
 const router = useRouter()
 

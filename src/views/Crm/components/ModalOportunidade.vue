@@ -42,6 +42,29 @@
             <input id="op-uf" v-model="form.uf" type="text" maxlength="8" :class="campo" :disabled="salvando" />
           </div>
           <div>
+            <label class="text-xs font-semibold text-gray-600 dark:text-gray-400" for="op-area">Área da empresa</label>
+            <select id="op-area" v-model="form.area_empresa" :class="campo" :disabled="salvando">
+              <option :value="null">—</option>
+              <option v-for="(label, key) in AREA_EMPRESA_LABEL" :key="key" :value="key">{{ label }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-600 dark:text-gray-400" for="op-controle">Como controla hoje</label>
+            <select id="op-controle" v-model="form.controle_atual" :class="campo" :disabled="salvando">
+              <option :value="null">—</option>
+              <option v-for="(label, key) in CONTROLE_ATUAL_LABEL" :key="key" :value="key">{{ label }}</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <p class="text-xs font-semibold text-gray-600 dark:text-gray-400">O que precisa organizar</p>
+            <div class="mt-2 flex flex-col gap-1">
+              <label v-for="(label, key) in NECESSIDADE_LABEL" :key="key" class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+                <input v-model="necessidades" type="checkbox" :value="key" :disabled="salvando" />
+                {{ label }}
+              </label>
+            </div>
+          </div>
+          <div>
             <label class="text-xs font-semibold text-gray-600 dark:text-gray-400" for="op-qtd">Qtd. funcionários</label>
             <select id="op-qtd" v-model="form.qtd_funcionarios" :class="campo" :disabled="salvando">
               <option :value="null">—</option>
@@ -139,6 +162,9 @@ import { computed, ref } from 'vue'
 import Modal from '@/components/ui/Modal.vue'
 import { crmService } from '@/services/crm'
 import {
+  AREA_EMPRESA_LABEL,
+  CONTROLE_ATUAL_LABEL,
+  NECESSIDADE_LABEL,
   QTD_FUNC_LABEL,
   TIPO_ETAPA_LABEL,
   mensagemApi,
@@ -179,6 +205,9 @@ const form = ref<OportunidadePayload>({
   telefone: props.oportunidade?.telefone ?? '',
   uf: props.oportunidade?.uf ?? '',
   qtd_funcionarios: props.oportunidade?.qtd_funcionarios ?? null,
+  area_empresa: props.oportunidade?.area_empresa ?? null,
+  necessidade: props.oportunidade?.necessidade ?? null,
+  controle_atual: props.oportunidade?.controle_atual ?? null,
   interesse: props.oportunidade?.interesse ?? '',
   codigo_promocao: props.oportunidade?.codigo_promocao ?? '',
   tag: props.oportunidade?.tag ?? null,
@@ -190,6 +219,12 @@ const form = ref<OportunidadePayload>({
     : null,
 })
 
+const necessidades = ref(
+  (props.oportunidade?.necessidade || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean),
+)
 const idCliente = ref(props.oportunidade?.id_cliente ? String(props.oportunidade.id_cliente) : '')
 const idUsuario = ref(
   props.oportunidade?.id_usuario_responsavel ? String(props.oportunidade.id_usuario_responsavel) : '',
@@ -232,6 +267,9 @@ const salvar = async () => {
     email: form.value.email || null,
     telefone: form.value.telefone || null,
     uf: form.value.uf || null,
+    area_empresa: form.value.area_empresa || null,
+    necessidade: necessidades.value.length ? necessidades.value.join(',') : null,
+    controle_atual: form.value.controle_atual || null,
     interesse: form.value.interesse || null,
     codigo_promocao: form.value.codigo_promocao || null,
     descricao: form.value.descricao || null,

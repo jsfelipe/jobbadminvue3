@@ -13,6 +13,36 @@ export const QTD_FUNC_LABEL: Record<string, string> = {
   acima10: 'Acima de 10',
 }
 
+export const AREA_EMPRESA_LABEL: Record<string, string> = {
+  agencia_marketing: 'Agência de marketing',
+  agencia_live_marketing: 'Agência de live marketing',
+  produtora_eventos: 'Produtora de eventos',
+  outros: 'Outros',
+}
+
+export const NECESSIDADE_LABEL: Record<string, string> = {
+  orcamentos: 'Orçamentos e propostas',
+  financeiro: 'Controle Financeiro Integrado ao Orçamento',
+  tarefas: 'Equipe e tarefas',
+  fornecedores: 'Fornecedores e prestadores',
+}
+
+export const CONTROLE_ATUAL_LABEL: Record<string, string> = {
+  planilha: 'Planilha',
+  outro_sistema: 'Outro sistema',
+  whatsapp: 'WhatsApp e anotações',
+  sem_controle: 'Ainda não tem controle',
+}
+
+export const rotuloLista = (valor: string | null | undefined, mapa: Record<string, string>): string => {
+  if (!valor) return ''
+  return valor
+    .split(',')
+    .map((codigo) => mapa[codigo.trim()] || codigo.trim())
+    .filter(Boolean)
+    .join(', ')
+}
+
 export interface FunilEtapa {
   id: number
   id_funil: number
@@ -64,6 +94,9 @@ export interface Oportunidade {
   telefone: string | null
   uf: string | null
   qtd_funcionarios: string | null
+  area_empresa?: string | null
+  necessidade?: string | null
+  controle_atual?: string | null
   interesse: string | null
   codigo_promocao: string | null
   tag: string | null
@@ -97,6 +130,9 @@ export interface OportunidadePayload {
   telefone: string | null
   uf: string | null
   qtd_funcionarios: string | null
+  area_empresa: string | null
+  necessidade: string | null
+  controle_atual: string | null
   interesse: string | null
   codigo_promocao: string | null
   tag: string | null
