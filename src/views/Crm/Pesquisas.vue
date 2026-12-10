@@ -50,27 +50,34 @@
             <option value="hoje">Hoje</option>
             <option value="7d">Últimos 7 dias</option>
             <option value="30d">Últimos 30 dias</option>
+            <option value="ano">Ano inteiro</option>
             <option value="custom">Personalizado</option>
           </select>
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-gray-500">De</label>
-          <input
+          <el-date-picker
             v-model="dataInicio"
             type="date"
-            class="rounded-lg border px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700"
-            :disabled="preset !== 'custom'"
-            @change="onFiltro"
+            format="DD/MM/YYYY"
+            value-format="YYYY-MM-DD"
+            placeholder="DD/MM/AAAA"
+            :clearable="false"
+            style="width: 160px"
+            @change="onDataCustom"
           />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-gray-500">Até</label>
-          <input
+          <el-date-picker
             v-model="dataFim"
             type="date"
-            class="rounded-lg border px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700"
-            :disabled="preset !== 'custom'"
-            @change="onFiltro"
+            format="DD/MM/YYYY"
+            value-format="YYYY-MM-DD"
+            placeholder="DD/MM/AAAA"
+            :clearable="false"
+            style="width: 160px"
+            @change="onDataCustom"
           />
         </div>
         <div>
@@ -278,7 +285,7 @@
                 </span>
               </td>
               <td>
-                <button type="button" class="text-sm font-semibold text-blue-700 dark:text-blue-300" @click="detalhe = row">
+                <button type="button" class="text-sm font-semibold text-blue-700 dark:text-blue-300" @click="abrirDetalhe(row)">
                   Ver
                 </button>
               </td>
@@ -347,7 +354,7 @@
               <td>{{ row.csat ?? '—' }}</td>
               <td class="max-w-xs truncate text-gray-600 dark:text-gray-300">{{ row.comentario || '—' }}</td>
               <td>
-                <button type="button" class="text-sm font-semibold text-blue-700 dark:text-blue-300" @click="detalhe = row">
+                <button type="button" class="text-sm font-semibold text-blue-700 dark:text-blue-300" @click="abrirDetalhe(row)">
                   Ver
                 </button>
               </td>
@@ -357,7 +364,25 @@
       </div>
     </div>
 
-    <ModalDetalhePesquisa v-if="detalhe" :row="detalhe" @close="detalhe = null" />
+    <ModalDetalhePesquisa
+      v-if="detalhe"
+      :row="detalhe"
+      :abrindo-oportunidade="abrindoOportunidade"
+      :oportunidade-criada="oportunidadeCriada"
+      @close="fecharDetalhe"
+      @criar-oportunidade="abrirOportunidade"
+    />
+    <ModalOportunidade
+      v-if="modalOportunidade && rascunhoOportunidade"
+      :oportunidade="null"
+      :funis="funis"
+      :id-funil="idFunil"
+      :usuarios="usuarios"
+      :meta="meta"
+      :rascunho="rascunhoOportunidade"
+      @close="modalOportunidade = false"
+      @salvo="aoSalvarOportunidade"
+    />
   </admin-layout>
 </template>
 
@@ -365,12 +390,21 @@
 import { computed, onMounted, ref } from 'vue'
 import type { ApexOptions } from 'apexcharts'
 import VueApexCharts from 'vue3-apexcharts'
+import { toast } from 'vue3-toastify'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import { crmService } from '@/services/crm'
 import CrmCounterCard from './components/CrmCounterCard.vue'
 import ModalDetalhePesquisa from './components/ModalDetalhePesquisa.vue'
+import ModalOportunidade from './components/ModalOportunidade.vue'
 import { formatDateTime } from './model/crm.ui'
 import type { Paginated } from './model/crm.types'
+import {
+  mensagemApi,
+  type Funil,
+  type OportunidadeMeta,
+  type OportunidadeRascunho,
+  type UsuarioAdmin,
+} from './model/oportunidade.types'
 import {
   DIFICULDADE_LABEL,
   DIFICULDADES,
@@ -395,16 +429,23 @@ import {
   type PesquisaResumo,
 } from './model/pesquisa.types'
 
-const hojeIso = () => new Date().toISOString().slice(0, 10)
+const isoLocal = (d: Date) => {
+  const mes = String(d.getMonth() + 1).padStart(2, '0')
+  const dia = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${mes}-${dia}`
+}
+const hojeIso = () => isoLocal(new Date())
 const diasAtrasIso = (dias: number) => {
   const d = new Date()
   d.setDate(d.getDate() - dias)
-  return d.toISOString().slice(0, 10)
+  return isoLocal(d)
 }
+const inicioAnoIso = () => `${new Date().getFullYear()}-01-01`
+const fimAnoIso = () => `${new Date().getFullYear()}-12-31`
 
-const preset = ref<'hoje' | '7d' | '30d' | 'custom'>('30d')
-const dataInicio = ref(diasAtrasIso(29))
-const dataFim = ref(hojeIso())
+const preset = ref<'hoje' | '7d' | '30d' | 'ano' | 'custom'>('ano')
+const dataInicio = ref(inicioAnoIso())
+const dataFim = ref(fimAnoIso())
 const npsFaixa = ref<NpsFaixa | ''>('')
 const interesse = ref<InteresseTipo | ''>('')
 const busca = ref('')
@@ -416,6 +457,40 @@ const resumo = ref<PesquisaResumo | null>(null)
 const respostas = ref<Paginated<PesquisaResposta> | null>(null)
 const oportunidades = ref<Paginated<PesquisaResposta> | null>(null)
 const detalhe = ref<PesquisaResposta | null>(null)
+const modalOportunidade = ref(false)
+const abrindoOportunidade = ref(false)
+const oportunidadeCriada = ref(false)
+const funis = ref<Funil[]>([])
+const usuarios = ref<UsuarioAdmin[]>([])
+const meta = ref<OportunidadeMeta>({ motivos_perda: {}, tags: {}, qtd_funcionarios: [] })
+const idFunil = ref<number | null>(null)
+
+const rascunhoOportunidade = computed<OportunidadeRascunho | null>(() => {
+  const row = detalhe.value
+  if (!row) return null
+  const interesses: string[] = []
+  const marcar = (rotulo: string, valor: InteresseComercial | null) => {
+    if (!valor || valor === 'nao') return
+    interesses.push(rotulo)
+  }
+  marcar('Treinamento', row.treinamento_interesse)
+  marcar('Integração', row.integracao_interesse)
+  marcar('Dashboard', row.dashboard_interesse)
+  const servicos = row.servicos_desejados.map((item) => SERVICO_LABEL[item] || item)
+  if (servicos.length) interesses.push(servicos.join(', '))
+  const linhas = ['Origem: pesquisa de satisfação']
+  if (row.nps !== null) linhas.push(`NPS ${row.nps}`)
+  if (row.csat !== null) linhas.push(`CSAT ${row.csat}`)
+  if (row.comentario) linhas.push(row.comentario)
+  return {
+    nome: row.nome_cliente || `Cliente #${row.id_cliente}`,
+    id_cliente: row.id_cliente,
+    contato: row.nome_usuario,
+    email: row.email,
+    interesse: interesses.join(' · '),
+    descricao: linhas.join('\n'),
+  }
+})
 
 const baseChart = (): ApexOptions => ({
   chart: { toolbar: { show: false }, fontFamily: 'inherit' },
@@ -557,18 +632,19 @@ async function carregar(): Promise<void> {
   }
 }
 
+function periodoPreset(valor: typeof preset.value): { inicio: string; fim: string } | null {
+  if (valor === 'hoje') return { inicio: hojeIso(), fim: hojeIso() }
+  if (valor === '7d') return { inicio: diasAtrasIso(6), fim: hojeIso() }
+  if (valor === '30d') return { inicio: diasAtrasIso(29), fim: hojeIso() }
+  if (valor === 'ano') return { inicio: inicioAnoIso(), fim: fimAnoIso() }
+  return null
+}
+
 function onPreset(): void {
-  if (preset.value === 'hoje') {
-    dataInicio.value = hojeIso()
-    dataFim.value = hojeIso()
-  } else if (preset.value === '7d') {
-    dataInicio.value = diasAtrasIso(6)
-    dataFim.value = hojeIso()
-  } else if (preset.value === '30d') {
-    dataInicio.value = diasAtrasIso(29)
-    dataFim.value = hojeIso()
-  }
-  if (preset.value !== 'custom') {
+  const periodo = periodoPreset(preset.value)
+  if (periodo) {
+    dataInicio.value = periodo.inicio
+    dataFim.value = periodo.fim
     onFiltro()
   }
 }
@@ -579,6 +655,14 @@ function onFiltro(): void {
   void carregar()
 }
 
+function onDataCustom(): void {
+  if (!dataInicio.value || !dataFim.value) return
+  const periodo = periodoPreset(preset.value)
+  if (periodo && dataInicio.value === periodo.inicio && dataFim.value === periodo.fim) return
+  preset.value = 'custom'
+  onFiltro()
+}
+
 function irPage(next: number): void {
   page.value = next
   void carregar()
@@ -587,6 +671,52 @@ function irPage(next: number): void {
 function irPageOport(next: number): void {
   pageOport.value = next
   void carregar()
+}
+
+async function abrirOportunidade(): Promise<void> {
+  if (!detalhe.value || abrindoOportunidade.value) return
+  abrindoOportunidade.value = true
+  erro.value = ''
+  try {
+    if (!funis.value.length) {
+      const [listaFunis, metaResp, listaUsuarios] = await Promise.all([
+        crmService.funisListar(),
+        crmService.oportunidadeMeta(),
+        crmService.usuariosAdmin(),
+      ])
+      if (!Array.isArray(listaFunis) || !listaFunis.length) {
+        erro.value = 'Não foi possível carregar os funis.'
+        return
+      }
+      funis.value = listaFunis
+      if (metaResp && Array.isArray(metaResp.qtd_funcionarios)) meta.value = metaResp
+      usuarios.value = Array.isArray(listaUsuarios) ? listaUsuarios : []
+      const padrao = listaFunis.find((funil) => funil.padrao && funil.ativo) || listaFunis[0]
+      idFunil.value = padrao?.id ?? null
+    }
+    modalOportunidade.value = true
+  } catch (err) {
+    erro.value = mensagemApi(err, 'Não foi possível abrir a oportunidade.')
+  } finally {
+    abrindoOportunidade.value = false
+  }
+}
+
+function abrirDetalhe(row: PesquisaResposta): void {
+  oportunidadeCriada.value = false
+  detalhe.value = row
+}
+
+function fecharDetalhe(): void {
+  detalhe.value = null
+  oportunidadeCriada.value = false
+  modalOportunidade.value = false
+}
+
+function aoSalvarOportunidade(): void {
+  modalOportunidade.value = false
+  oportunidadeCriada.value = true
+  toast.success('Oportunidade criada para este cliente.')
 }
 
 onMounted(() => {

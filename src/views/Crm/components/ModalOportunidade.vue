@@ -172,6 +172,7 @@ import {
   type Oportunidade,
   type OportunidadeMeta,
   type OportunidadePayload,
+  type OportunidadeRascunho,
   type UsuarioAdmin,
 } from '../model/oportunidade.types'
 
@@ -181,6 +182,7 @@ const props = defineProps<{
   idFunil: number | null
   usuarios: UsuarioAdmin[]
   meta: OportunidadeMeta
+  rascunho?: OportunidadeRascunho | null
 }>()
 
 const emit = defineEmits<{
@@ -194,26 +196,29 @@ const campo =
 const funilInicial = props.oportunidade?.id_funil || props.idFunil || props.funis[0]?.id || 0
 const etapasIniciais = props.funis.find((funil) => funil.id === funilInicial)?.etapas ?? []
 
+const origem = props.oportunidade
+const rascunho = origem ? null : props.rascunho
+
 const form = ref<OportunidadePayload>({
-  nome: props.oportunidade?.nome ?? '',
+  nome: origem?.nome ?? rascunho?.nome ?? '',
   id_funil: funilInicial,
-  id_etapa: props.oportunidade?.id_etapa || etapasIniciais[0]?.id || 0,
-  id_cliente: props.oportunidade?.id_cliente ?? null,
-  id_usuario_responsavel: props.oportunidade?.id_usuario_responsavel ?? null,
-  contato: props.oportunidade?.contato ?? '',
-  email: props.oportunidade?.email ?? '',
-  telefone: props.oportunidade?.telefone ?? '',
-  uf: props.oportunidade?.uf ?? '',
-  qtd_funcionarios: props.oportunidade?.qtd_funcionarios ?? null,
-  area_empresa: props.oportunidade?.area_empresa ?? null,
-  necessidade: props.oportunidade?.necessidade ?? null,
-  controle_atual: props.oportunidade?.controle_atual ?? null,
-  interesse: props.oportunidade?.interesse ?? '',
-  codigo_promocao: props.oportunidade?.codigo_promocao ?? '',
-  tag: props.oportunidade?.tag ?? null,
-  descricao: props.oportunidade?.descricao ?? '',
-  valor: props.oportunidade?.valor ?? 0,
-  motivo_perda: props.oportunidade?.motivo_perda ?? null,
+  id_etapa: origem?.id_etapa || etapasIniciais[0]?.id || 0,
+  id_cliente: origem?.id_cliente ?? rascunho?.id_cliente ?? null,
+  id_usuario_responsavel: origem?.id_usuario_responsavel ?? null,
+  contato: origem?.contato ?? rascunho?.contato ?? '',
+  email: origem?.email ?? rascunho?.email ?? '',
+  telefone: origem?.telefone ?? '',
+  uf: origem?.uf ?? '',
+  qtd_funcionarios: origem?.qtd_funcionarios ?? null,
+  area_empresa: origem?.area_empresa ?? null,
+  necessidade: origem?.necessidade ?? null,
+  controle_atual: origem?.controle_atual ?? null,
+  interesse: origem?.interesse ?? rascunho?.interesse ?? '',
+  codigo_promocao: origem?.codigo_promocao ?? '',
+  tag: origem?.tag ?? null,
+  descricao: origem?.descricao ?? rascunho?.descricao ?? '',
+  valor: origem?.valor ?? 0,
+  motivo_perda: origem?.motivo_perda ?? null,
   data_fechamento: props.oportunidade?.data_fechamento
     ? props.oportunidade.data_fechamento.slice(0, 10)
     : null,
@@ -225,7 +230,8 @@ const necessidades = ref(
     .map((item) => item.trim())
     .filter(Boolean),
 )
-const idCliente = ref(props.oportunidade?.id_cliente ? String(props.oportunidade.id_cliente) : '')
+const idClienteInicial = origem?.id_cliente ?? rascunho?.id_cliente ?? null
+const idCliente = ref(idClienteInicial ? String(idClienteInicial) : '')
 const idUsuario = ref(
   props.oportunidade?.id_usuario_responsavel ? String(props.oportunidade.id_usuario_responsavel) : '',
 )

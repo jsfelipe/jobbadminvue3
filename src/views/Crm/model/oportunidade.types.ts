@@ -119,6 +119,15 @@ export interface OportunidadeMeta {
   qtd_funcionarios: string[]
 }
 
+export interface OportunidadeRascunho {
+  nome?: string
+  id_cliente?: number | null
+  contato?: string | null
+  email?: string | null
+  interesse?: string | null
+  descricao?: string | null
+}
+
 export interface OportunidadePayload {
   nome: string
   id_funil: number

@@ -93,7 +93,18 @@
           </section>
         </div>
 
-        <div class="mt-4 flex justify-end">
+        <p v-if="oportunidadeCriada" class="mt-4 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+          Oportunidade criada para este cliente.
+        </p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            class="rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-700 disabled:opacity-60 dark:text-blue-300"
+            :disabled="abrindoOportunidade"
+            @click="$emit('criar-oportunidade')"
+          >
+            {{ abrindoOportunidade ? 'Abrindo...' : 'Criar oportunidade' }}
+          </button>
           <router-link
             :to="`/admin/clientes/alterar/${row.id_cliente}`"
             class="rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white dark:bg-gray-700"
@@ -125,8 +136,15 @@ import {
   type ServicoDesejado,
 } from '../model/pesquisa.types'
 
-const props = defineProps<{ row: PesquisaResposta }>()
-defineEmits<{ (e: 'close'): void }>()
+const props = defineProps<{
+  row: PesquisaResposta
+  abrindoOportunidade?: boolean
+  oportunidadeCriada?: boolean
+}>()
+defineEmits<{
+  (e: 'close'): void
+  (e: 'criar-oportunidade'): void
+}>()
 
 const sugestoesServico = computed(() => {
   const mapa = props.row.servicos_sugestoes || {}
