@@ -252,6 +252,7 @@
               <th>Treinamento</th>
               <th>Integração</th>
               <th>Dashboard</th>
+              <th>Oportunidade</th>
               <th></th>
             </tr>
           </thead>
@@ -282,6 +283,14 @@
               <td>
                 <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold" :class="interesseClass(row.dashboard_interesse)">
                   {{ row.dashboard_interesse ? INTERESSE_LABEL[row.dashboard_interesse] : '—' }}
+                </span>
+              </td>
+              <td>
+                <span
+                  v-if="row.oportunidade_criada"
+                  class="inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800 dark:bg-purple-900/40 dark:text-purple-200"
+                >
+                  Oport. criada
                 </span>
               </td>
               <td>
@@ -717,6 +726,7 @@ function aoSalvarOportunidade(): void {
   modalOportunidade.value = false
   oportunidadeCriada.value = true
   toast.success('Oportunidade criada para este cliente.')
+  void carregar()
 }
 
 onMounted(() => {

@@ -237,6 +237,7 @@ export interface PesquisaResposta {
   atendimento_nota: number | null
   created_at: string
   updated_at: string
+  oportunidade_criada?: boolean
 }
 
 export interface PesquisaListFiltro {
