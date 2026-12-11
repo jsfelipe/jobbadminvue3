@@ -138,6 +138,12 @@ export const crmService = {
     const { data } = await api.get<PesquisaResposta>(`/crm/pesquisas/${id}`)
     return data
   },
+  async pesquisaVincularOportunidade(idPesquisa: number, idOportunidade: number): Promise<PesquisaResposta> {
+    const { data } = await api.post<PesquisaResposta>(`/crm/pesquisas/${idPesquisa}/oportunidade`, {
+      id_oportunidade: idOportunidade,
+    })
+    return data
+  },
   async academiaResumo(params: { data_inicio?: string; data_fim?: string }): Promise<AcademiaResumo> {
     const { data } = await api.get<AcademiaResumo>('/crm/academia/resumo', { params })
     return data

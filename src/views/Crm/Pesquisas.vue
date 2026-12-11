@@ -722,10 +722,18 @@ function fecharDetalhe(): void {
   modalOportunidade.value = false
 }
 
-function aoSalvarOportunidade(): void {
+async function aoSalvarOportunidade(idOportunidade: number | null): Promise<void> {
+  const idPesquisa = detalhe.value?.id ?? null
   modalOportunidade.value = false
   oportunidadeCriada.value = true
   toast.success('Oportunidade criada para este cliente.')
+  if (idPesquisa && idOportunidade) {
+    try {
+      await crmService.pesquisaVincularOportunidade(idPesquisa, idOportunidade)
+    } catch {
+      erro.value = 'Oportunidade criada, mas não foi possível marcar esta pesquisa.'
+    }
+  }
   void carregar()
 }
 

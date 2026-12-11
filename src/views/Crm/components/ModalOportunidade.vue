@@ -187,7 +187,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
-  salvo: []
+  salvo: [id: number | null]
 }>()
 
 const campo =
@@ -284,12 +284,14 @@ const salvar = async () => {
     data_fechamento: etapaAtual.value?.tipo === 'ganho' ? form.value.data_fechamento : null,
   }
   try {
+    let idSalvo: number | null = props.oportunidade ? props.oportunidade.id : null
     if (props.oportunidade) {
       await crmService.oportunidadeAtualizar(props.oportunidade.id, payload)
     } else {
-      await crmService.oportunidadeCriar(payload)
+      const criada = await crmService.oportunidadeCriar(payload)
+      idSalvo = criada.id
     }
-    emit('salvo')
+    emit('salvo', idSalvo)
   } catch (err) {
     erro.value = mensagemApi(err, 'Não foi possível salvar a oportunidade.')
   } finally {
