@@ -36,6 +36,7 @@
               <div class="flex gap-2">
                 <el-input v-model="data.subdominio" disabled class="flex-1" />
                 <el-button
+                  v-if="podeAlterarDominio"
                   type="primary"
                   native-type="button"
                   :disabled="!data.subdominio"
@@ -471,6 +472,12 @@ const obs = ref('')
 const id_obs = ref(0)
 
 const id = computed(() => route.params.id)
+
+const podeAlterarDominio = computed(() => {
+  const userData = store.state.Login?.data || {}
+  const profile = userData.id_perfil ?? userData.id_usuario_tipo
+  return Number(profile) === 1
+})
 
 const buscarAsaasCustomerId = async () => {
   const raw = String(data.value.cnpj_nfe || '').replace(/\D/g, '')
