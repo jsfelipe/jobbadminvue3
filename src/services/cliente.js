@@ -90,6 +90,12 @@ export const clienteService = {
     return api.get(`/clientes/dominio/progresso/${jobId}`)
   },
 
+  alterarDominio: (idCliente, payload) => {
+    return api.post(`/clientes/${idCliente}/dominio/alterar`, {
+      subdominio: payload.subdominio,
+    })
+  },
+
   alterar: async (data) => {
     try {
       const response = await api.put(`/clientes/${data.id_cliente}`, data)

@@ -173,12 +173,22 @@ async function carregarDatabases() {
   }
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
 function montarCheckboxes() {
   let html = ''
   for (const dbName of Object.keys(databases.value)) {
-    html += `<label for="db_name-${dbName}" style="display: block; margin-bottom: 5px;">
-      <input type="checkbox" value="${dbName}" id="db_name-${dbName}" name="db_name[]" checked="checked">
-      ${dbName}
+    const safeName = escapeHtml(dbName)
+    const label = escapeHtml(databases.value[dbName] || dbName)
+    html += `<label for="db_name-${safeName}" style="display: block; margin-bottom: 5px;">
+      <input type="checkbox" value="${safeName}" id="db_name-${safeName}" name="db_name[]" checked="checked">
+      ${label}
     </label>`
   }
   checkboxesHtml.value = html

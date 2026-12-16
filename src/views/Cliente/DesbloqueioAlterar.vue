@@ -33,7 +33,17 @@
               <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Subdomínio
               </label>
-              <el-input v-model="data.subdominio" disabled />
+              <div class="flex gap-2">
+                <el-input v-model="data.subdominio" disabled class="flex-1" />
+                <el-button
+                  type="primary"
+                  native-type="button"
+                  :disabled="!data.subdominio"
+                  @click="abrirAlterarDominio"
+                >
+                  Alterar
+                </el-button>
+              </div>
             </div>
             <div>
               <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -346,6 +356,27 @@
         </span>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="dominioDialogVisible" title="Alterar domínio" width="480px">
+      <p class="mb-4 text-sm text-gray-600 dark:text-gray-300">
+        A base de dados não muda. O acesso passa a ser
+        https://{{ novoSubdominio || 'novodominio' }}.sistemajobb.com.br
+      </p>
+      <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+        Domínio atual
+      </label>
+      <el-input :model-value="data.subdominio" disabled class="mb-4" />
+      <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+        Novo domínio
+      </label>
+      <el-input v-model="novoSubdominio" placeholder="letras e números" />
+      <template #footer>
+        <el-button native-type="button" @click="dominioDialogVisible = false">Cancelar</el-button>
+        <el-button type="primary" native-type="button" :loading="alterandoDominio" @click="confirmarAlterarDominio">
+          Confirmar
+        </el-button>
+      </template>
+    </el-dialog>
   </admin-layout>
 </template>
 
@@ -365,6 +396,9 @@ const loadingAsaas = ref(false)
 const data = ref({})
 const listObs = ref([])
 const centerDialogVisible = ref(false)
+const dominioDialogVisible = ref(false)
+const novoSubdominio = ref('')
+const alterandoDominio = ref(false)
 const obs = ref('')
 const id_obs = ref(0)
 
@@ -402,6 +436,36 @@ const formatDate = (date) => {
     return d.toLocaleDateString('pt-BR')
   } catch {
     return ''
+  }
+}
+
+const abrirAlterarDominio = () => {
+  novoSubdominio.value = ''
+  dominioDialogVisible.value = true
+}
+
+const confirmarAlterarDominio = async () => {
+  const subdominio = novoSubdominio.value.trim().toLowerCase()
+  if (!subdominio) {
+    ElMessage.warning('Informe o novo domínio.')
+    return
+  }
+  alterandoDominio.value = true
+  try {
+    const response = await clienteService.alterarDominio(id.value, { subdominio })
+    const body = response.data
+    if (body?.code === 1) {
+      data.value.subdominio = body.subdominio || subdominio
+      dominioDialogVisible.value = false
+      ElMessage.success(body.msg || 'Domínio alterado.')
+    } else {
+      ElMessage.error(body?.msg || 'Não foi possível alterar o domínio.')
+    }
+  } catch (error) {
+    const msg = error.response?.data?.msg || error.message || 'Erro ao alterar domínio'
+    ElMessage.error(msg)
+  } finally {
+    alterandoDominio.value = false
   }
 }
 
